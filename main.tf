@@ -12,5 +12,15 @@ resource "azurerm_virtual_machine_scale_set_standby_pool" "virtual_machine_scale
     max_ready_capacity = each.value.elasticity_profile.max_ready_capacity
     min_ready_capacity = each.value.elasticity_profile.min_ready_capacity
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
