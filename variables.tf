@@ -80,6 +80,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_machine_scale_set_standby_pools : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_scale_set_standby_pools : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.attached_virtual_machine_scale_set_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_scale_set_standby_pools : (
         v.elasticity_profile.max_ready_capacity >= 0 && v.elasticity_profile.max_ready_capacity <= 2000
       )
     ])
@@ -99,7 +115,7 @@ EOT
         contains(["Deallocated", "Hibernated", "Running"], v.virtual_machine_state)
       )
     ])
-    error_message = "must be one of: Deallocated, Hibernated, Running"
+    error_message = "must be one of: \"Deallocated\", \"Hibernated\", \"Running\""
   }
   validation {
     condition = alltrue([
@@ -109,6 +125,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
